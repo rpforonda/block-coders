@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Block Coders directory ownership</title><style>body{max-width:76ch;margin:2rem auto;padding:0 1rem;font:16px/1.5 system-ui}th,td{text-align:left;vertical-align:top;padding:.5rem;border-bottom:1px solid #bbb}table{width:100%;border-collapse:collapse}code{overflow-wrap:anywhere}</style></head><body>
+<h1>Block Coders directory ownership</h1>
+<p>The shared rule is to put behavior and tests with their owner, not with whichever caller is adding them.</p>
+<table><thead><tr><th scope="col">Path</th><th scope="col">Owns</th><th scope="col">What belongs here</th></tr></thead><tbody>
+<tr><td><code>src/</code></td><td>Game source</td><td>Rules and simulation stay in program, world and level modules; UI modules own interaction and rendering. Keep game rules out of the Pages host.</td></tr>
+<tr><td><code>src/tests.rs</code></td><td>Game logic tests</td><td>Use deterministic synthetic levels or programs to test the actual rules.</td></tr>
+<tr><td><code>assets/ and web/</code></td><td>Game assets and browser shell</td><td>Keep runtime assets and packaging entry points here, not generated bundles or release code.</td></tr>
+<tr><td><code>tools/ and packaging/</code></td><td>Host utilities and distribution</td><td>Build and distribution details do not own gameplay behavior.</td></tr>
+</tbody></table>
+<h2>Placement rules</h2><ol>
+<li>Place code by the behavior it owns and where it executes, not by language, filename or the caller adding it. Keep tests with the owning component, except genuinely cross-component workflow and rig tests.</li>
+<li>Keep policy separate from adapters. Every cross-directory dependency must use an explicit interface; do not copy behavior to avoid a dependency or extract a generic helper before there is real reuse.</li>
+<li>Before adding a source file, identify its owning directory. If a change adds or changes a cross-boundary dependency or creates an exception, explain it in the PR and update the nearest scope note. Move a misplaced file only in a scoped follow-up.</li>
+<li>Use the existing verification loop for mechanical rules such as forbidden dependencies or shipping test-only code. Reuse checks already present. Review semantic placement rather than guessing from filenames. Any new rule must name what is rejected and where it belongs.</li>
+</ol>
+<h2>Verification</h2><p>Use the existing Rust tests and web build when behavior changes. A new game revision does not change the portfolio’s reviewed release pin automatically.</p>
+<h2>Handoff format</h2><p>Use HTML for handoffs and plain text in channels that do not render HTML. Do not create Markdown content unless the owner requests it. Preserve existing documents and required filenames; an AGENTS.md pointer may be plain text.</p>
+</body></html>
